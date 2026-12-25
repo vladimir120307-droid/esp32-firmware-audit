@@ -1,0 +1,12 @@
+__pycache__/
+*.egg-info/
+dist/
+build/
+.pytest_cache/
+.ruff_cache/
+.venv/
+.pio/
+samples/before/src/made_up.h
+samples/after/sdkconfig.after
+site/
+esp32-audit/

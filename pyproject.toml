@@ -1,0 +1,51 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "esp32-firmware-audit"
+description = "Reads the ESP32 firmware you ship and lists what an EN 18031 or CRA assessment would stumble over"
+readme = "README.md"
+license = "MIT"
+authors = [{ name = "Cyber_Lord" }]
+requires-python = ">=3.10"
+keywords = ["esp32", "firmware", "security", "cra", "en18031", "sbom"]
+dynamic = ["version"]
+
+[project.optional-dependencies]
+# Espressif's own tools and the official schemas are here to check the results against.
+dev = [
+  "cryptography>=44",
+  "cyclonedx-python-lib[json-validation]>=9",
+  "esp-idf-nvs-partition-gen>=0.1.8",
+  "esptool>=4.8,<5",
+  "pytest>=8",
+  "ruff>=0.14",
+]
+
+[project.scripts]
+esp32-audit = "esp32_audit.cli:main"
+
+[project.urls]
+Homepage = "https://vladimir120307-droid.github.io/esp32-firmware-audit/"
+Source = "https://github.com/vladimir120307-droid/esp32-firmware-audit"
+
+[tool.hatch.version]
+path = "esp32_audit/__init__.py"
+
+[tool.hatch.build.targets.wheel]
+packages = ["esp32_audit"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 160
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+ignore = ["B905", "E741"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["E501"]
+"esp32_audit/report.py" = ["E501"]  # the style sheet
