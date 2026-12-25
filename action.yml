@@ -1,0 +1,53 @@
+name: ESP32 firmware audit
+description: Reads the ESP32 firmware you ship and lists what an EN 18031 or CRA assessment would stumble over
+branding:
+  icon: search
+  color: orange
+inputs:
+  firmware:
+    description: App image, image of the whole flash, or the build folder
+    required: true
+  fail-on:
+    description: problem, explain or never
+    default: problem
+  fuses:
+    description: 'JSON file from: espefuse.py summary --format json'
+    default: ''
+  look-for:
+    description: File with your own secrets, one NAME=value per line
+    default: ''
+  reports:
+    description: Folder for the reports
+    default: esp32-audit
+outputs:
+  html:
+    description: The report as a page
+    value: ${{ steps.audit.outputs.html }}
+  sarif:
+    description: The findings for code scanning
+    value: ${{ steps.audit.outputs.sarif }}
+  sbom:
+    description: The list of parts, CycloneDX 1.6
+    value: ${{ steps.audit.outputs.sbom }}
+runs:
+  using: composite
+  steps:
+    - id: audit
+      shell: bash
+      env:
+        PYTHONPATH: ${{ github.action_path }}
+        FIRMWARE: ${{ inputs.firmware }}
+        FAIL_ON: ${{ inputs.fail-on }}
+        FUSES: ${{ inputs.fuses }}
+        LOOK_FOR: ${{ inputs.look-for }}
+        REPORTS: ${{ inputs.reports }}
+      run: |
+        mkdir -p "$REPORTS"
+        for kind in html sarif; do echo "$kind=$REPORTS/report.$kind" >> "$GITHUB_OUTPUT"; done
+        echo "sbom=$REPORTS/sbom.cdx.json" >> "$GITHUB_OUTPUT"
+        code=0
+        python3 -m esp32_audit "$FIRMWARE" --fail-on "$FAIL_ON" ${FUSES:+--fuses "$FUSES"} ${LOOK_FOR:+--look-for "$LOOK_FOR"} \
+          --html "$REPORTS/report.html" --sarif "$REPORTS/report.sarif" --sbom "$REPORTS/sbom.cdx.json" > "$REPORTS/report.txt" || code=$?
+        cat "$REPORTS/report.txt"
+        { echo '```'; cat "$REPORTS/report.txt"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+        exit $code

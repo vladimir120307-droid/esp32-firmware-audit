@@ -1,0 +1,54 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  test:
+    strategy:
+      matrix:
+        include:
+          - { os: ubuntu-latest, python: '3.10' }
+          - { os: ubuntu-latest, python: '3.14' }
+          - { os: windows-latest, python: '3.13' }
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: ${{ matrix.python }}
+          cache: pip
+          cache-dependency-path: pyproject.toml
+      - run: pip install -e .[dev]
+      - run: ruff check . && ruff format --check .
+        if: matrix.python == '3.14'
+      - run: pytest -q --durations=5
+  action:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - id: good
+        uses: ./
+        with:
+          firmware: samples/after.bin.gz
+          fail-on: explain
+        continue-on-error: true
+      - id: bad
+        uses: ./
+        with:
+          firmware: samples/before.bin.gz
+        continue-on-error: true
+      - name: The good one passes, the bad one doesn't
+        run: test "${{ steps.good.outcome }}" = success && test "${{ steps.bad.outcome }}" = failure && test -s "${{ steps.bad.outputs.sarif }}"
+  page:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.13'
+      - run: pip install playwright && playwright install --with-deps --only-shell chromium
+      - run: python page/build.py site
+      - run: python page/try.py site
