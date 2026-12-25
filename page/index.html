@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; style-src 'unsafe-inline'; connect-src 'self'; frame-src 'self'; img-src data:; form-action 'none';">
+<title>ESP32 firmware audit</title>
+<meta name="description" content="Drop the ESP32 firmware you ship and see what an EN 18031 or CRA assessment would stumble over. The file stays in your browser.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect x='3' y='3' width='10' height='10' rx='1' fill='%231b1f24'/%3E%3Cpath d='M1 5h2M1 8h2M1 11h2M13 5h2M13 8h2M13 11h2' stroke='%231b1f24'/%3E%3Crect x='5' y='5' width='3' height='6' fill='%23e08a1e'/%3E%3C/svg%3E">
+<style>
+:root{--ink:#1b1f24;--soft:#5b6470;--line:#c9ced5;--hot:#b35f00}
+*{box-sizing:border-box}
+body{margin:0;background:#eceef1;color:var(--ink);font:16px/1.5 system-ui,"Segoe UI",sans-serif}
+.wrap{max-width:920px;margin:0 auto;padding:36px 20px 0}
+.top{display:flex;justify-content:space-between;gap:20px;font-size:15px}.top b{font-weight:600}
+a{color:#0b57a4}
+h1{max-width:20ch;margin:34px 0 12px;font-size:clamp(30px,5vw,46px);line-height:1.08;letter-spacing:-.02em;text-wrap:balance}
+.lead{max-width:60ch;margin:0;font-size:18px;color:#3b424b}
+label.drop{display:block;margin:30px 0 0;padding:30px 28px;border:2px dashed #9aa3ae;border-radius:8px;background:#f7f8fa;cursor:pointer}
+label.drop:hover,label.drop.over{border-color:var(--hot);background:#fff}
+label.drop:focus-within{outline:3px solid #0b57a4;outline-offset:3px}
+label.drop input{position:absolute;opacity:0;pointer-events:none}
+.drop strong{display:block;font-size:20px}.drop span{color:var(--soft)}
+.say{min-height:24px;margin:12px 0 0}.say.bad{color:#b42318}
+.row{display:flex;flex-wrap:wrap;gap:8px 22px;align-items:baseline;margin:22px 0 14px}
+.row p{margin:0;color:var(--soft)}.row div{display:flex;flex-wrap:wrap;gap:8px 18px}.row .save{margin-left:auto}
+button{padding:0;border:0;border-bottom:2px solid transparent;background:none;color:#0b57a4;font:inherit;cursor:pointer}
+button:hover{border-color:currentColor}button[aria-pressed=true]{border-color:var(--ink);color:var(--ink);font-weight:600}
+button:focus-visible,a:focus-visible{outline:3px solid #0b57a4;outline-offset:3px}
+iframe{display:block;width:100%;height:1200px;border:0}
+@media(max-width:640px){.wrap{padding:22px 16px 0}.row .save{margin-left:0}}
+</style>
+<div class="wrap">
+  <div class="top"><b>ESP32 firmware audit</b><a href="https://github.com/vladimir120307-droid/esp32-firmware-audit">Command line and source</a></div>
+  <h1>What does your firmware tell an assessor?</h1>
+  <p class="lead">Drop the file you ship. You get a list of what an EN 18031 or Cyber Resilience Act assessment would stumble over, with the place in the file and a way to fix it.</p>
+  <label class="drop" id="drop">
+    <input type="file" id="files" multiple>
+    <strong>Drop a .bin here or choose one</strong>
+    <span>App image or the whole flash. Add fuses.json from espefuse if you have it. The file stays in this page, which isn't allowed to send anything to other sites.</span>
+  </label>
+  <p class="say" id="say" role="status"></p>
+  <div class="row">
+    <p id="what">An example:</p>
+    <div id="examples"><button data-name="before" aria-pressed="true">a careless build</button><button data-name="after" aria-pressed="false">the same device done right</button></div>
+    <div class="save" id="save"></div>
+  </div>
+</div>
+<iframe id="report" title="The report" sandbox="allow-same-origin allow-popups allow-popups-to-escape-sandbox"></iframe>
+<script type="module" src="page.js"></script>
+</html>
